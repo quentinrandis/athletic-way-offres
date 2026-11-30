@@ -35,14 +35,14 @@ const CONFIG = {
     { id: "xRkAmwC00Y01700ajeE3014xQ15CynRLTAgonviNltdng5E", who: "Julien" }
   ],
   /* Offre limitée (Cyber Monday) : s'allume et s'éteint toute seule entre start et end.
-     Après end, la page affiche le parcours complet au prix normal (prices.bundle).
+     Après end, Foundations et Engine ne sont plus en vente : la page l'annonce, sans bouton d'achat.
      Test : ajouter ?bf=1 à l'adresse. Simuler une date : ?now=2026-12-07T00:00:00Z */
   promo: {
-    label: "Cyber Monday",
+    label: "Last chance",
     start: "2026-11-30T00:00:00+01:00",
-    end:   "2026-12-06T23:59:59+01:00",      // dimanche 6 décembre, 23h59 heure de Paris
+    end:   "2026-12-03T23:59:59+01:00",      // jeudi 3 décembre, 23h59 heure de Paris
     bundlePrice: 99,                         // Foundations + Engine : 1 programme acheté, 1 offert
-    referencePrice: 194,                     // prix barré : Foundations 97 + Engine 97 achetés séparément
+    referencePrice: 198,                     // prix barré : 2 × 99 €, pour un vrai « 1 acheté, 1 offert »
     bundleCheckoutUrl: "https://app.jimmycoach.com/pay/mv4ZJnv3"   // même lien que le Black Friday, prix passé à 99 € dans Jimmy
   },
   /* FAQ sous les offres. Les réponses entre crochets sont à valider par Quentin.

@@ -232,7 +232,7 @@
   @media(max-width:700px){.clips{grid-template-columns:repeat(2,1fr)}}
   @media(prefers-reduced-motion:reduce){.hero video,.clips video{display:none}}
 </style>
-<script src="config.js?v=20261130"></script>
+<script src="config.js?v=20261130c"></script>
 <script>
 /* ---------- aides communes : prix, offre limitée ---------- */
 const P = CONFIG.prices, BF = CONFIG.promo;
@@ -267,18 +267,17 @@ function renderBf(){
   const bonus = `<li>Foundations puis Engine : 24 semaines, sans pause entre les deux</li><li>Accès à vie aux deux programmes · garantie 30 jours</li><li><b>Bonus :</b> Nutrition Autopilote, 30 recettes protéinées et plans repas (valeur ${eur(P.bonusValue)})</li><li><b>Bonus :</b> l'app Jimmy avec suivi nutrition (calories, macros, repas en photo). L'app de coaching la plus complète et la plus moderne que j'aie utilisée.</li>`;
   const logo = `<img class="bf-logo" src="img/athletic-way-white.svg" alt="Athletic Way">`;
   if (on) {
-    top.innerHTML = `<div class="bf-head">${logo}<span class="bf-badge">${BF.label} · dernière offre</span><h2 class="bf-title">1 programme acheté.<br><span>Le 2e offert.</span></h2><p class="bf-sub">Athletic Foundations + Athletic Engine. 24 semaines. Accès à vie.</p><div class="bf-deal"><s>${eur(BF.referencePrice)}</s><b>${eur(BF.bundlePrice)}</b></div><p class="bf-count">Fin dans <b data-countdown></b></p><a class="btn bf-btn" style="max-width:420px" href="${link}" data-pay>Je prends les deux · ${eur(price)}</a><p class="bf-hint">Dernière offre sur les programmes. Dimanche soir, c'est fini.</p></div>
+    top.innerHTML = `<div class="bf-head">${logo}<span class="bf-badge">${BF.label} · fermeture jeudi soir</span><h2 class="bf-title">1 programme acheté.<br><span>Le 2e offert.</span></h2><p class="bf-sub">Athletic Foundations + Athletic Engine. 24 semaines. Accès à vie.</p><div class="bf-deal"><s>${eur(BF.referencePrice)}</s><b>${eur(BF.bundlePrice)}</b></div><p class="bf-count">Fin dans <b data-countdown></b></p><a class="btn bf-btn" style="max-width:420px" href="${link}" data-pay>Je prends les deux · ${eur(price)}</a><p class="bf-hint"><b style="color:var(--text)">Jeudi soir, je ferme le site.</b> Foundations et Engine quittent la vente. Pour de bon. Je me concentre sur le coaching 1:1.</p></div>
   ${progs}
   <div class="bf-offer"><h3>Tu prends Foundations.<br>Engine est offert.</h3><ul>${bonus}</ul><div class="bf-price"><s>${eur(was)}</s><b>${eur(price)}</b></div><p class="bf-save">Engine offert · tu économises ${eur(was - price)}</p><p class="bf-count">Fin dans <b data-countdown></b></p><a class="btn bf-btn" href="${link}" data-pay>Je prends les deux · ${eur(price)}</a>${trustHTML()}</div>`;
     bar.href = link;
-    bar.innerHTML = `<b>${BF.label.toUpperCase()}</b><span>1 programme acheté = 1 offert · ${eur(price)} les deux</span><span>Fin dans <b data-countdown></b></span>`;
+    bar.innerHTML = `<b>${BF.label.toUpperCase()}</b><span>Fermeture jeudi soir · 1 acheté = 1 offert · ${eur(price)}</span><span>Fin dans <b data-countdown></b></span>`;
     tick(); setInterval(tick, 1000);
     const onScroll = () => bar.classList.toggle("show", top.getBoundingClientRect().bottom < 0);
     addEventListener("scroll", onScroll, {passive:true}); onScroll();
   } else {
-    top.innerHTML = `<div class="bf-head">${logo}<h2 class="bf-title">Le parcours complet :<br><span>Foundations + Engine</span></h2><p class="bf-sub">24 semaines. Accès à vie. Tu paies une fois.</p></div>
-  ${progs}
-  <div class="bf-offer"><h3>Les deux programmes.<br>Un seul paiement.</h3><ul>${bonus}</ul><div class="bf-price"><s>${eur(was)}</s><b>${eur(price)}</b></div><p class="bf-save">tu économises ${eur(was - price)}</p><a class="btn bf-btn" href="${link}" data-pay>Je prends le parcours · ${eur(price)}</a>${trustHTML()}</div>`;
+    // offre terminée : les programmes ne sont plus en vente
+    top.innerHTML = `<div class="bf-head">${logo}<h2 class="bf-title">Les programmes<br><span>sont fermés.</span></h2><p class="bf-sub">Foundations et Engine ne sont plus en vente. Merci à tous ceux qui les ont pris.</p><p class="bf-hint">Je me concentre sur le coaching 1:1. Suis-moi sur <a href="https://instagram.com/quentinrandis" target="_blank" rel="noopener" style="color:var(--text)">@quentinrandis</a> pour la suite.</p></div>`;
   }
 }
 </script>
@@ -465,10 +464,11 @@ if(POPUP_PAY) document.querySelectorAll("#bf-top [data-pay], #bf-bar").forEach(a
 
 /* ---------- liens directs : /#engine ouvre la fiche Engine ---------- */
 // bouton « Je prends l'offre » (section coach) : va droit au paiement du parcours complet
-document.querySelectorAll("a[data-offer]").forEach(a=>{ const on = bfActive(); a.href = on ? BF.bundleCheckoutUrl : LINKS.bundle; a.textContent = (on ? "Je prends les deux · " : "Je prends le parcours · ") + eur(on ? BF.bundlePrice : P.bundle); });
+document.querySelectorAll("a[data-offer]").forEach(a=>{ if (!bfActive()) { a.parentElement.remove(); return; } a.href = BF.bundleCheckoutUrl; a.textContent = "Je prends les deux · " + eur(BF.bundlePrice); });
 const HASH = { foundations:"f", engine:"e", protocol:"p" };
 function openFromHash(){
   const k = HASH[location.hash.slice(1)];
+  if ((k === "f" || k === "e") && !bfActive()) return;   // offre terminée : Foundations et Engine ne sont plus en vente
   if (k) { showResult(k); toQuiz(); }
 }
 window.addEventListener("hashchange", openFromHash);
