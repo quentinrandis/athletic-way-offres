@@ -10,7 +10,7 @@ const CONFIG = {
     engineBarred: 147,
     bundle: 169,                 // parcours complet, prix normal
     bundleBarred: 194,
-    bonusValue: 17,              // valeur du bonus Nutrition Autopilote
+    bonusValue: 47,              // valeur du bonus Nutrition Autopilote
     protocolMonthly: 39,
     protocolMonthlyBarred: 59,
     protocol3m: 97
