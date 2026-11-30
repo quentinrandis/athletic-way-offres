@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Athletic Way · Coaching et programmes</title>
-<meta name="description" content="Athletic Way, par Quentin Randis : coaching 1:1 et programmes Athletic Foundations et Athletic Engine.">
+<title>Athletic Way · Foundations + Engine</title>
+<meta name="description" content="Athletic Way, par Quentin Randis : les programmes Athletic Foundations et Athletic Engine, sur l'app Jimmy.">
 <link rel="icon" type="image/svg+xml" href="img/aw-logo-red.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -128,9 +128,11 @@
   .faq details[open] summary::after{content:"−"}
   .faq details p{margin-top:10px;font-size:15px;color:var(--muted);max-width:560px}
 
-  /* BLACK FRIDAY */
-  .bf-top{display:none;padding-top:clamp(28px,5vh,56px);padding-bottom:clamp(40px,7vh,80px);background:radial-gradient(ellipse at 50% 0%,rgba(243,61,76,.24),transparent 55%),var(--bg);border-bottom:1px solid var(--line)}
-  html.bf .bf-top{display:block}
+  /* OFFRE (Cyber Monday) */
+  .bf-top{display:block;padding-top:clamp(28px,5vh,56px);padding-bottom:clamp(40px,7vh,80px);background:radial-gradient(ellipse at 50% 0%,rgba(243,61,76,.24),transparent 55%),var(--bg);border-bottom:1px solid var(--line)}
+  .bf-logo{height:22px;margin-bottom:8px}
+  .bf-title{font-size:clamp(44px,11vw,88px)}
+  .bf-offer .bf-btn{font-size:16px}
   .bf-head{max-width:760px;margin:0 auto;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
   .bf-badge{background:var(--red);color:#fff;font:700 12px "DM Sans";letter-spacing:.16em;text-transform:uppercase;padding:6px 16px;border-radius:99px}
   .bf-title{font-size:clamp(40px,9vw,76px);line-height:.95}
@@ -230,10 +232,10 @@
   @media(max-width:700px){.clips{grid-template-columns:repeat(2,1fr)}}
   @media(prefers-reduced-motion:reduce){.hero video,.clips video{display:none}}
 </style>
-<script src="config.js?v=20261125"></script>
+<script src="config.js?v=20261130"></script>
 <script>
-/* ---------- aides communes : prix, Black Friday ---------- */
-const P = CONFIG.prices, BF = CONFIG.blackFriday;
+/* ---------- aides communes : prix, offre limitée ---------- */
+const P = CONFIG.prices, BF = CONFIG.promo;
 const eur = n => n + "\u00a0€";
 const qs = new URLSearchParams(location.search);
 const T0 = Date.now(), SIM = qs.get("now") ? Date.parse(qs.get("now").replace(" ", "+")) : null;
@@ -255,63 +257,37 @@ const vslHTML = (id, title) => `<div class="vsl" data-vsl="${id}"><iframe src="h
 document.addEventListener("click", e => { const b = e.target.closest(".vsl-tap"); if (!b) return; const box = b.parentElement; box.querySelector("iframe").src = `https://player.mux.com/${box.dataset.vsl}?autoplay=true&accent-color=%23f33d4c`; b.remove(); });
 function renderBf(){
   const top = document.getElementById("bf-top"), bar = document.getElementById("bf-bar");
-  if (!top || !bar || !bfActive()) return;
-  const V = CONFIG.videos;
-  top.innerHTML = `<div class="bf-head"><span class="bf-badge">Black Friday</span><h2 class="bf-title">Le parcours complet : <span>Foundations + Engine</span></h2><p class="bf-sub">24 semaines. Accès à vie. Tu paies une fois.</p><div class="bf-deal"><s>${eur(BF.referencePrice)}</s><b>${eur(BF.bundlePrice)}</b></div><p class="bf-count">Fin dans <b data-countdown></b></p><p class="bf-hint">Regarde les deux programmes. Ensuite, tu décides.</p></div>
-  <div class="bf-progs">
+  if (!top || !bar) return;
+  const V = CONFIG.videos, on = bfActive();
+  const price = on ? BF.bundlePrice : P.bundle, was = on ? BF.referencePrice : P.bundleBarred, link = on ? BF.bundleCheckoutUrl : CONFIG.links.bundle;
+  const progs = `<div class="bf-progs">
     <article class="bf-prog">${vslHTML(V.f, "Athletic Foundations")}<div><span class="num">01 · 12 semaines</span><h3>Athletic Foundations</h3><p>Tu poses les bases. Tu sprintes, tu sautes, tu deviens plus fort.</p><ul><li>3 phases : Bases, Progression, Force</li><li>4 séances / semaine, moins d'une heure</li><li>Vidéos de démonstration et alternatives matériel</li><li>Test de force en semaine 12</li></ul></div></article>
-    <article class="bf-prog">${vslHTML(V.e, "Athletic Engine")}<div><span class="num">02 · 12 semaines</span><h3>Athletic Engine</h3><p>La suite directe. Tu construis le moteur : plus de puissance, plus de vitesse, plus de caisse.</p><ul><li>3 phases, dans la continuité de Foundations</li><li>4 à 5 séances / semaine, moins d'une heure par séance</li><li>Nouveau test moteur en semaine 12</li></ul></div></article>
-  </div>
-  <div class="bf-offer"><h3>Les deux programmes. Un seul paiement.</h3><ul><li>Foundations puis Engine : 24 semaines, sans pause entre les deux</li><li>Accès à vie aux deux programmes · garantie 30 jours</li><li><b>Bonus :</b> Nutrition Autopilote, 30 recettes protéinées et plans repas (valeur ${eur(P.bonusValue)})</li><li><b>Bonus :</b> l'app Jimmy avec suivi nutrition (calories, macros, repas en photo). L'app de coaching la plus complète et la plus moderne que j'aie utilisée.</li></ul><div class="bf-price"><s>${eur(BF.referencePrice)}</s><b>${eur(BF.bundlePrice)}</b></div><p class="bf-save">tu économises ${eur(BF.referencePrice - BF.bundlePrice)}</p><p class="bf-count">Fin dans <b data-countdown></b></p><a class="btn bf-btn" href="${BF.bundleCheckoutUrl}" data-pay>Je prends le parcours · ${eur(BF.bundlePrice)}</a>${trustHTML()}<p class="bf-quiz">Un seul programme ? <a href="${CONFIG.links.foundations}" data-pay>Foundations seul · ${eur(P.foundations)}</a> · <a href="${CONFIG.links.engine}" data-pay>Engine seul · ${eur(P.engine)}</a></p></div><p class="bf-coach" style="text-align:center;margin-top:18px">Tu préfères être coaché en 1:1 ? <a href="${CONFIG.links.coaching}" data-cal target="_blank" rel="noopener">Réserve ton appel coaching →</a></p>`;
-  bar.href = BF.bundleCheckoutUrl;
-  bar.innerHTML = `<b>BLACK FRIDAY</b><span>Le parcours complet à ${eur(BF.bundlePrice)} au lieu de ${eur(BF.referencePrice)}</span><span>Fin dans <b data-countdown></b></span>`;
-  tick(); setInterval(tick, 1000);
-  const onScroll = () => bar.classList.toggle("show", top.getBoundingClientRect().bottom < 0);
-  addEventListener("scroll", onScroll, {passive:true}); onScroll();
+    <article class="bf-prog">${vslHTML(V.e, "Athletic Engine")}<div><span class="num">02 · 12 semaines${on ? " · offert" : ""}</span><h3>Athletic Engine</h3><p>La suite directe. Tu construis le moteur : plus de puissance, plus de vitesse, plus de caisse.</p><ul><li>3 phases, dans la continuité de Foundations</li><li>4 à 5 séances / semaine, moins d'une heure par séance</li><li>Nouveau test moteur en semaine 12</li></ul></div></article>
+  </div>`;
+  const bonus = `<li>Foundations puis Engine : 24 semaines, sans pause entre les deux</li><li>Accès à vie aux deux programmes · garantie 30 jours</li><li><b>Bonus :</b> Nutrition Autopilote, 30 recettes protéinées et plans repas (valeur ${eur(P.bonusValue)})</li><li><b>Bonus :</b> l'app Jimmy avec suivi nutrition (calories, macros, repas en photo). L'app de coaching la plus complète et la plus moderne que j'aie utilisée.</li>`;
+  const logo = `<img class="bf-logo" src="img/athletic-way-white.svg" alt="Athletic Way">`;
+  if (on) {
+    top.innerHTML = `<div class="bf-head">${logo}<span class="bf-badge">${BF.label} · dernière offre</span><h2 class="bf-title">1 programme acheté.<br><span>Le 2e offert.</span></h2><p class="bf-sub">Athletic Foundations + Athletic Engine. 24 semaines. Accès à vie.</p><div class="bf-deal"><s>${eur(BF.referencePrice)}</s><b>${eur(BF.bundlePrice)}</b></div><p class="bf-count">Fin dans <b data-countdown></b></p><a class="btn bf-btn" style="max-width:420px" href="${link}" data-pay>Je prends les deux · ${eur(price)}</a><p class="bf-hint">Dernière offre sur les programmes. Dimanche soir, c'est fini.</p></div>
+  ${progs}
+  <div class="bf-offer"><h3>Tu prends Foundations.<br>Engine est offert.</h3><ul>${bonus}</ul><div class="bf-price"><s>${eur(was)}</s><b>${eur(price)}</b></div><p class="bf-save">Engine offert · tu économises ${eur(was - price)}</p><p class="bf-count">Fin dans <b data-countdown></b></p><a class="btn bf-btn" href="${link}" data-pay>Je prends les deux · ${eur(price)}</a>${trustHTML()}</div>`;
+    bar.href = link;
+    bar.innerHTML = `<b>${BF.label.toUpperCase()}</b><span>1 programme acheté = 1 offert · ${eur(price)} les deux</span><span>Fin dans <b data-countdown></b></span>`;
+    tick(); setInterval(tick, 1000);
+    const onScroll = () => bar.classList.toggle("show", top.getBoundingClientRect().bottom < 0);
+    addEventListener("scroll", onScroll, {passive:true}); onScroll();
+  } else {
+    top.innerHTML = `<div class="bf-head">${logo}<h2 class="bf-title">Le parcours complet :<br><span>Foundations + Engine</span></h2><p class="bf-sub">24 semaines. Accès à vie. Tu paies une fois.</p></div>
+  ${progs}
+  <div class="bf-offer"><h3>Les deux programmes.<br>Un seul paiement.</h3><ul>${bonus}</ul><div class="bf-price"><s>${eur(was)}</s><b>${eur(price)}</b></div><p class="bf-save">tu économises ${eur(was - price)}</p><a class="btn bf-btn" href="${link}" data-pay>Je prends le parcours · ${eur(price)}</a>${trustHTML()}</div>`;
+  }
 }
 </script>
 </head>
 <body>
 
-<section class="bf-top pad" id="bf-top" aria-label="Offre Black Friday"></section>
+<section class="bf-top pad" id="bf-top" aria-label="Offre Foundations + Engine"></section>
 <a class="bf-bar" id="bf-bar" href="#" data-pay></a>
 <script>renderBf();</script>
-
-<header class="hero">
-  <video autoplay muted loop playsinline preload="metadata" poster="media/hero-poster.jpg" src="media/hero.mp4"></video>
-  <div class="bar pad"><img src="img/athletic-way-white.svg" alt="Athletic Way"><a href="https://instagram.com/quentinrandis" target="_blank" rel="noopener">@quentinrandis</a></div>
-  <div class="hero-body pad">
-    <div class="badge">500+ mecs et meufs qui s'entraînent sérieusement sans se prendre au sérieux</div>
-    <h1>Athlétique.<br>Esthétique.<br><span>Construit pour durer.</span></h1>
-    <p>Les autres te promettent un corps de rêve en 6 semaines. Moi je te promets du boulot, du fun et des résultats qui tiennent.</p>
-    <div class="hero-ctas"><a class="btn" href="#coaching">Je rejoins la team</a></div>
-    <div class="stats"><div><b>500+</b>transformations</div><div><b>10 ans</b>de coaching</div><div><b>4 pays</b>US · AUS · UK · FR</div></div>
-  </div>
-</header>
-
-<section class="block pad">
-  <div class="eyebrow">Le constat</div>
-  <h2>T'es pas feignant.<br>C'est ton système<br>qui est merdique.</h2>
-  <div class="pains">
-    <div class="pain"><h3>Ton cardio te lâche</h3><p>Tu soulèves lourd, bravo. Mais dès que ça pique (70e minute du match, grosse semaine, intervention) ton moteur fait la gueule. Un peu de vélo entre deux séries de curl, ça ne compte pas comme du conditionnement.</p></div>
-    <div class="pain"><h3>Plus de muscle, moins de vivacité</h3><p>T'as pris 5 kg, mais tu cours comme un frigo. Plus raide, plus lent, plus fragile. C'est pas une fatalité, c'est juste que ta méthode est pensée pour le miroir, pas pour la vie.</p></div>
-    <div class="pain"><h3>Passé 30 ans, ça se corse</h3><p>À 25 ans, tout passait. Entre 30 et 40, ton corps envoie la facture : récupération qui traîne, épaule qui grince, dos qui tire. Moi je veux que tu sois encore costaud et mobile à 50, pas en train de négocier avec ton genou.</p></div>
-  </div>
-</section>
-
-<section class="block pad">
-  <div class="eyebrow">Ce que tu y gagnes</div>
-  <h2>Fort. Sec. Explosif.<br>Et pas en vrac passé 30 ans.</h2>
-  <p class="lead">Le physique d'un bodybuilder, les capacités d'un athlète. Les deux, pas l'un ou l'autre. Et tout ça est valable quel que soit le format que tu choisis plus bas.</p>
-  <div class="benefits">
-    <div class="benefit"><h3>Une force qui sert</h3><p>Pas de la masse pour le selfie. De la puissance utile : au boulot, sur le terrain, dans la vraie vie.</p></div>
-    <div class="benefit"><h3>Un moteur qui tient</h3><p>Cardio structuré, VO2 max, capacité à encaisser. Tu montes les escaliers sans chercher ton souffle.</p></div>
-    <div class="benefit"><h3>De l'explosivité</h3><p>Démarrage, appuis, vitesse. Le truc que le fitness classique oublie complètement.</p></div>
-    <div class="benefit"><h3>Des articulations qui suivent</h3><p>Mobilité et longévité. Ton dos, tes genoux et tes épaules te diront merci à 40, 50 ans et plus.</p></div>
-    <div class="benefit"><h3>Du répondant</h3><p>Tu encaisses plus, plus longtemps. Tu finis la journée aussi frais que tu l'as commencée. Ou presque.</p></div>
-    <div class="benefit"><h3>Un plan qui suit ta vie</h3><p>Gardes de 24h, enfants, déplacements, planning qui change au dernier moment. Ça tourne quand même.</p></div>
-  </div>
-</section>
 
 <section class="results pad">
   <div class="eyebrow">Résultats</div>
@@ -349,156 +325,18 @@ function renderBf(){
     <div class="app-head">
       <div class="eyebrow">Sur l'app Jimmy</div>
       <h2>Tout dans ta poche.<br>Entraînement et nutrition.</h2>
-      <p class="lead">Programme ou coaching, tout se passe sur l'application Jimmy. Tu ouvres, tu sais quoi faire. Pas de tableur, pas de notes à recopier.</p>
+      <p class="lead">Tes deux programmes tournent sur l'application Jimmy. Tu ouvres, tu sais quoi faire. Pas de tableur, pas de notes à recopier.</p>
     </div>
     <ul class="app-feats">
         <li><b>Ta semaine planifiée.</b> Tes séances du jour, ta progression semaine après semaine.</li>
         <li><b>Ton planning bouge ?</b> Tu déplaces une séance en un geste.</li>
         <li><b>Ta nutrition calculée pour toi.</b> Calories, protéines, glucides, lipides.</li>
         <li><b>Ton repas en photo.</b> Les calories et les macros s'ajoutent toutes seules.</li>
-        <li><b>En coaching,</b> tu me parles directement dans l'app.</li>
     </ul>
     <div class="phones">
       <figure><div class="phone"><img src="img/app_training.jpg" alt="App Jimmy : plan d'entraînement de la semaine et bibliothèque de programmes" loading="lazy" width="560" height="1220"></div><figcaption>Entraînement<span>Ta semaine, tes programmes</span></figcaption></figure>
       <figure><div class="phone"><img src="img/app_nutrition.jpg" alt="App Jimmy : suivi des calories et des macros du jour" loading="lazy" width="560" height="1204"></div><figcaption>Nutrition<span>Calories et macros du jour</span></figcaption></figure>
     </div>
-  </div>
-</section>
-
-<section class="block pad" id="coaching">
-  <style>
-    #coaching{scroll-margin-top:84px}
-    #coaching .btn{text-align:center}
-    #coaching .c-head{max-width:760px}
-    #coaching .c-head h2{margin-bottom:18px}
-    #coaching .c-head .lead{margin:0 0 26px}
-    #coaching .c-note{margin-top:12px;font-size:13px;color:var(--muted)}
-    #coaching .c-block{margin-top:clamp(48px,8vh,80px)}
-    #coaching h3.c-title{font-size:clamp(30px,5vw,44px);margin-bottom:20px}
-    #coaching .c-grid{display:grid;grid-template-columns:1fr;gap:14px}
-    #coaching .c-card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px 20px}
-    #coaching .c-card::before{content:"";display:block;width:28px;height:3px;background:var(--red);margin-bottom:14px}
-    #coaching .c-card h4{font:400 26px/1 "Bebas Neue",Impact,sans-serif;letter-spacing:.01em;text-transform:uppercase;margin-bottom:8px}
-    #coaching .c-card p{color:var(--muted);font-size:15px}
-    #coaching .c-after{margin-top:18px;color:#dcdcdc;font-size:16px}
-    #coaching .c-fit{display:grid;grid-template-columns:1fr;gap:14px}
-    #coaching .c-fit>div{border:1px solid var(--line);border-radius:10px;padding:22px 20px}
-    #coaching .c-fit .yes{border-color:var(--red);background:rgba(243,61,76,.06)}
-    #coaching .c-fit h4{font:400 28px/1 "Bebas Neue",Impact,sans-serif;text-transform:uppercase;margin-bottom:14px}
-    #coaching .c-fit ul{list-style:none;display:grid;gap:12px}
-    #coaching .c-fit li{position:relative;padding-left:28px;font-size:15px}
-    #coaching .c-fit li::before{position:absolute;left:0;top:0;font-weight:700}
-    #coaching .c-fit .yes li::before{content:"✓";color:var(--red)}
-    #coaching .c-fit .no li{color:var(--muted)}
-    #coaching .c-fit .no li::before{content:"✕";color:var(--muted)}
-    #coaching .c-fit a{color:var(--text);text-underline-offset:3px}
-    #coaching .c-steps{list-style:none;display:grid;grid-template-columns:1fr;gap:14px;counter-reset:s}
-    #coaching .c-steps li{counter-increment:s;position:relative;background:var(--panel);border-radius:10px;padding:22px 20px 22px 76px}
-    #coaching .c-steps li::before{content:counter(s);position:absolute;left:20px;top:18px;font:400 44px/1 "Bebas Neue",Impact,sans-serif;color:var(--red)}
-    #coaching .c-steps b{display:block;font-weight:600;font-size:16px;margin-bottom:4px}
-    #coaching .c-steps span{color:var(--muted);font-size:15px}
-    #coaching .c-proof .stats{display:flex;flex-wrap:wrap;gap:8px 36px;margin-bottom:20px}
-    #coaching .c-proof .stats div{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-    #coaching .c-proof .stats b{display:block;font:400 38px/1 "Bebas Neue";color:var(--text);letter-spacing:.02em}
-    #coaching .c-proof p{color:#dcdcdc;font-size:17px;max-width:640px}
-    #coaching .c-reviews{margin-top:28px}
-    #coaching .c-reviews .eyebrow{margin-bottom:16px}
-    #coaching .pv-grid{display:grid;grid-template-columns:1fr;gap:18px}
-    #coaching .pv-grid figure{margin:0}
-    #coaching .pv-grid .vsl{margin:0}
-    #coaching .pv-grid figcaption{margin-top:8px;font-size:14px;color:var(--muted)}
-    @media(min-width:700px){#coaching .pv-grid{grid-template-columns:1fr 1fr}}
-    #coaching .c-proof a{display:inline-block;margin-top:14px;color:var(--red);font-size:15px;text-underline-offset:4px}
-    #coaching .c-final{text-align:center;border:2px solid var(--red);border-radius:14px;background:rgba(243,61,76,.07);padding:36px 22px}
-    #coaching .c-final h3{font-size:clamp(36px,7vw,60px);margin-bottom:14px}
-    #coaching .c-final p{color:#dcdcdc;font-size:16px;max-width:520px;margin:0 auto 24px}
-    #coaching .c-final .btn,#coaching .c-head .btn{width:100%}
-    @media(min-width:640px){
-      #coaching .c-final .btn,#coaching .c-head .btn{width:auto}
-      #coaching .c-grid.four{grid-template-columns:repeat(2,1fr)}
-      #coaching .c-fit{grid-template-columns:1fr 1fr}
-    }
-    @media(min-width:900px){
-      #coaching .c-grid.three,#coaching .c-steps{grid-template-columns:repeat(3,1fr)}
-      #coaching .c-grid.four{grid-template-columns:repeat(4,1fr)}
-    }
-  </style>
-
-  <div class="c-head">
-    <div class="eyebrow">Coaching 1-on-1 · Appel gratuit</div>
-    <h2>Un programme, l'IA te le fait. Te tenir jusqu'au bout, non.</h2>
-    <p class="lead">30 minutes avec moi, en direct. Je regarde où t'en es, ce qui te bloque, et je te dis exactement quoi faire. Gratuit.</p>
-    <a class="btn" href="#coaching" data-cal>Réserver mon appel gratuit (30 min)</a>
-    <p class="c-note">Je fais ces appels moi-même. Peu de créneaux chaque semaine.</p>
-  </div>
-
-  <div class="c-block">
-    <h3 class="c-title">Ce que tu repars avec après l'appel</h3>
-    <div class="c-grid three">
-      <div class="c-card"><h4>Ton point de départ.</h4><p>Où t'en es vraiment : force, mobilité, cardio, récup. Sans filtre.</p></div>
-      <div class="c-card"><h4>Ce qui te bloque.</h4><p>Pourquoi tu stagnes ou pourquoi tu te blesses. Souvent, c'est un détail.</p></div>
-      <div class="c-card"><h4>Tes 3 prochaines actions.</h4><p>Concrètes, pour cette semaine. Que tu bosses avec moi ou pas.</p></div>
-    </div>
-    <p class="c-after">Même si on ne travaille pas ensemble, tu repars avec un plan clair.</p>
-  </div>
-
-  <div class="c-block c-fit">
-    <div class="yes">
-      <h4>C'est pour toi si</h4>
-      <ul>
-        <li>T'as plus de 30 ans, un passé sportif ou un métier qui te demande d'être en forme.</li>
-        <li>Tu t'entraînes, mais tu stagnes. Ou tu te blesses dès que tu pousses.</li>
-        <li>Tu recommences à zéro tous les 3 mois, parce que la vie s'accélère.</li>
-        <li>Tu veux être fort, mobile et en forme à 40, 50, 60 ans. Pas juste sec pour l'été.</li>
-      </ul>
-    </div>
-    <div class="no">
-      <h4>C'est pas pour toi si</h4>
-      <ul>
-        <li>Tu cherches un plan miracle en 30 jours.</li>
-      </ul>
-    </div>
-  </div>
-
-  <div class="c-block">
-    <h3 class="c-title">Si on travaille ensemble</h3>
-    <div class="c-grid four">
-      <div class="c-card"><h4>Ton programme sur mesure.</h4><p>Construit pour ton matos, ton emploi du temps, ton corps. Dans l'app Jimmy.</p></div>
-      <div class="c-card"><h4>Ajusté chaque semaine.</h4><p>Je regarde ce que t'as vraiment fait. J'adapte la semaine suivante.</p></div>
-      <div class="c-card"><h4>Moi, en direct.</h4><p>Tu m'écris quand tu veux. Douleur, voyage, coup de mou : on adapte.</p></div>
-      <div class="c-card"><h4>La méthode Athletic Way.</h4><p>Force, explosivité, cardio, mobilité. Moins d'une heure par séance.</p></div>
-    </div>
-  </div>
-
-  <div class="c-block">
-    <h3 class="c-title">Comment ça marche</h3>
-    <ol class="c-steps">
-      <li><b>Tu réserves 30 minutes.</b><span>On parle de toi, de ce que tu vises, de ce qui coince.</span></li>
-      <li><b>Je te dis franchement si je peux t'aider.</b><span>Si oui, je construis ton plan et tu le reçois dans Jimmy avant ta première semaine.</span></li>
-      <li><b>On avance ensemble.</b><span>Un point chaque semaine. Des ajustements. Des messages quand t'en as besoin.</span></li>
-    </ol>
-  </div>
-
-  <div class="c-block c-proof">
-    <div class="stats"><div><b>10 ans</b>de coaching</div><div><b>250+</b>clients suivis en ligne</div><div><b>4 pays</b>US · Australie · UK · France</div></div>
-    <p>10 ans de coaching. Plus de 250 clients suivis en ligne. 4 pays : US, Australie, UK, France. Je ne te vends pas une méthode que j'ai lue. Je t'apprends celle que j'applique sur moi et sur mes clients depuis 10 ans.</p>
-    <div class="c-reviews"><div class="eyebrow">Ce qu'ils en disent</div><div class="pv-grid" id="c-reviews"></div></div>
-    <a href="#avis">Voir les avis →</a>
-  </div>
-
-  <div class="c-block c-final">
-    <h3>30 minutes. Gratuit. Avec moi.</h3>
-    <p>Pas un assistant, pas un formulaire. Ces appels, je les fais moi-même, et il y en a peu chaque semaine. Prends le tien.</p>
-    <a class="btn" href="#coaching" data-cal>Réserver mon appel gratuit (30 min)</a>
-  </div>
-
-  <div class="c-block faq">
-    <details><summary>L'appel est vraiment gratuit ?</summary><p>Oui. 30 minutes, zéro engagement. Si je ne peux pas t'aider, je te le dis franchement.</p></details>
-    <details><summary>Je vais devoir acheter quelque chose ?</summary><p>Non. Si je pense pouvoir t'aider, je t'explique comment je travaille à la fin de l'appel. Tu décides après, tranquille.</p></details>
-    <details><summary>J'ai besoin d'une salle ?</summary><p>Non. Salle, home gym ou poids du corps : je construis avec ce que t'as.</p></details>
-    <details><summary>Combien de séances par semaine ?</summary><p>Ça dépend de ton emploi du temps. 3 séances suffisent pour progresser. Moins d'une heure chacune.</p></details>
-    <details><summary>Et si je me blesse ou que je voyage ?</summary><p>On adapte la semaine. C'est tout l'intérêt du coaching.</p></details>
-    <details><summary>Quelle différence avec Foundations ou Engine ?</summary><p>Les programmes sont les mêmes pour tout le monde. Le coaching est fait pour toi, et il bouge avec toi chaque semaine.</p></details>
   </div>
 </section>
 
@@ -536,7 +374,7 @@ function renderBf(){
       <p>Ce qui m'énerve dans le fitness classique : tout le monde s'entraîne dur, personne ne réfléchit. On empile du volume, on copie des bodybuilders, et on finit bloqué. Ou blessé.</p>
       <p>Ma méthode, c'est le monde athlétique mélangé à la muscu fonctionnelle. Et je m'entraîne exactement comme je te fais t'entraîner. Je pratique ce que je prêche.</p>
       <p>Je suis exigeant, mais promis, je mords pas.</p>
-      <div class="coach-ctas"><a class="btn" href="#coaching" data-cal>Réserver mon appel coaching</a></div>
+      <div class="coach-ctas"><a class="btn" href="#bf-top" data-offer>Je prends l'offre</a></div>
     </div>
   </div>
 </section>
@@ -558,18 +396,9 @@ function renderBf(){
 <footer class="pad"><img src="img/athletic-way-white.svg" alt="Athletic Way"><span>© 2026 Athletic Way · Fait avec du café, du bench press et un peu trop de passion.</span></footer>
 
 <script>
-(function (C, A, L) { let p = function (a, ar) { a.q.push(ar); }; let d = C.document; C.Cal = C.Cal || function () { let cal = C.Cal; let ar = arguments; if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; d.head.appendChild(d.createElement("script")).src = A; cal.loaded = true; } if (ar[0] === L) { const api = function () { p(api, arguments); }; const namespace = ar[1]; api.q = api.q || []; if (typeof namespace === "string") { cal.ns[namespace] = cal.ns[namespace] || api; p(cal.ns[namespace], ar); p(cal, ["initNamespace", namespace]); } else p(cal, ar); return; } p(cal, ar); }; })(window, "https://app.cal.com/embed/embed.js", "init");
-Cal("init", {origin:"https://app.cal.com"});
-</script>
-<script>
 /* ---------- LIENS ---------- */
 const LINKS = CONFIG.links;   // prix et liens : voir config.js
-const CAL_LINK = LINKS.coaching.replace("https://cal.com/", ""); // pop-up de réservation cal.com (si le script ne charge pas, le lien s'ouvre dans un nouvel onglet)
-// tous les boutons coaching de la page ouvrent la réservation en pop-up, sans quitter la page
-document.addEventListener("click", e => { const a = e.target.closest("[data-cal]"); if (a && window.Cal && Cal.loaded){ e.preventDefault(); Cal("modal", {calLink:CAL_LINK, config:{layout:"month_view", theme:"dark"}}); } });
 const VSL = CONFIG.videos;
-// Retours clients coaching : même lecteur que les VSL (aperçu muet en boucle, clic = son depuis le début)
-document.getElementById("c-reviews").innerHTML = (CONFIG.coachingReviews || []).map(v => `<figure>${vslHTML(v.id, "Retour de " + v.who)}<figcaption>${v.who}, en coaching 1:1</figcaption></figure>`).join("");   // vidéos Mux : voir config.js
 
 /* ---------- FICHES PROGRAMMES (liens directs /#foundations, /#engine, /#protocol) ---------- */
 
@@ -593,11 +422,11 @@ const RESULTS = {
 };
 
 const stage = document.getElementById("stage");
-/* Offre principale : le parcours complet (tarif Black Friday pendant l'opération), puis les programmes seuls */
+/* Offre principale : le parcours complet (tarif promo pendant l'opération), puis les programmes seuls */
 function bundleHTML(){
   const bf = bfActive(), price = bf ? BF.bundlePrice : P.bundle, was = bf ? BF.referencePrice : P.bundleBarred, link = bf ? BF.bundleCheckoutUrl : LINKS.bundle;
   const faq = (CONFIG.faq.enabled || qs.get("faq") === "1") ? `<div class="faq">${CONFIG.faq.items.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>` : "";
-  return `<div class="bundle"><span class="tag">${bf?"Black Friday":"Meilleure offre"}</span><h3>Le parcours complet : Foundations + Engine</h3><p class="bp"><s>${eur(was)}</s><b>${eur(price)}</b>paiement unique · tu économises ${eur(was-price)}</p><ul><li>24 semaines, du premier jour au test moteur final</li><li>Foundations pose les bases, Engine construit le moteur : aucune pause entre les deux</li><li>Accès à vie aux deux programmes · garantie 30 jours</li><li><b>Bonus :</b> Nutrition Autopilote, 30 recettes protéinées et plans repas (valeur ${eur(P.bonusValue)})</li><li><b>Bonus :</b> l'app Jimmy avec suivi nutrition (calories, macros, repas en photo). L'app de coaching la plus complète et la plus moderne que j'aie utilisée.</li></ul><a class="btn" href="${link}" data-pay>Prendre le parcours complet · ${eur(price)}</a>${trustHTML()}</div>
+  return `<div class="bundle"><span class="tag">${bf?BF.label:"Meilleure offre"}</span><h3>Le parcours complet : Foundations + Engine</h3><p class="bp"><s>${eur(was)}</s><b>${eur(price)}</b>paiement unique · tu économises ${eur(was-price)}</p><ul><li>24 semaines, du premier jour au test moteur final</li><li>Foundations pose les bases, Engine construit le moteur : aucune pause entre les deux</li><li>Accès à vie aux deux programmes · garantie 30 jours</li><li><b>Bonus :</b> Nutrition Autopilote, 30 recettes protéinées et plans repas (valeur ${eur(P.bonusValue)})</li><li><b>Bonus :</b> l'app Jimmy avec suivi nutrition (calories, macros, repas en photo). L'app de coaching la plus complète et la plus moderne que j'aie utilisée.</li></ul><a class="btn" href="${link}" data-pay>Prendre le parcours complet · ${eur(price)}</a>${trustHTML()}</div>
     <p class="solo">Ou un seul programme</p>
     ${bf?`<p class="solo-more">Les deux programmes pour ${eur(BF.bundlePrice-P.foundations)} de plus qu'un seul.</p>`:""}
     <div class="solo-btns"><div class="solo-item"><a class="btn ghost" href="${LINKS.foundations}" data-pay>Foundations seul · ${eur(P.foundations)}</a><small>12 semaines · accès à vie</small></div><div class="solo-item"><a class="btn ghost" href="${LINKS.engine}" data-pay>Engine seul · ${eur(P.engine)}</a><small>12 semaines · accès à vie</small></div></div>
@@ -632,11 +461,12 @@ payEl.addEventListener("click", e=>{ if(e.target===payEl) closePay(); });
 document.addEventListener("keydown", e=>{ if(e.key==="Escape") closePay(); });
 function toQuiz(){ document.getElementById("fiche").hidden = false; document.getElementById("quiz").scrollIntoView({behavior:"smooth",block:"start"}); }
 
-document.querySelectorAll("a[data-cal]").forEach(a=>{ a.href = LINKS.coaching; a.target = "_blank"; a.rel = "noopener"; });
 if(POPUP_PAY) document.querySelectorAll("#bf-top [data-pay], #bf-bar").forEach(a=>a.onclick=e=>{ e.preventDefault(); openPay(a.href); });
 
 /* ---------- liens directs : /#engine ouvre la fiche Engine ---------- */
-const HASH = { foundations:"f", engine:"e", protocol:"p" };   // #coaching mène à la section coaching
+// bouton « Je prends l'offre » (section coach) : va droit au paiement du parcours complet
+document.querySelectorAll("a[data-offer]").forEach(a=>{ const on = bfActive(); a.href = on ? BF.bundleCheckoutUrl : LINKS.bundle; a.textContent = (on ? "Je prends les deux · " : "Je prends le parcours · ") + eur(on ? BF.bundlePrice : P.bundle); });
+const HASH = { foundations:"f", engine:"e", protocol:"p" };
 function openFromHash(){
   const k = HASH[location.hash.slice(1)];
   if (k) { showResult(k); toQuiz(); }

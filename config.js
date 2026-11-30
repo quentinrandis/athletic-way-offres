@@ -1,5 +1,5 @@
 /* ============================================================
-   CONFIG : prix, liens de paiement, Black Friday, FAQ.
+   CONFIG : prix, liens de paiement, offre limitée, FAQ.
    C'est le seul endroit à modifier pour changer une offre.
    ============================================================ */
 const CONFIG = {
@@ -29,19 +29,21 @@ const CONFIG = {
     e: "s8XwvcvEPUHagCGqCRskoxwicr01aywCGHAQI56qXzRs",
     p: "clbqnIWqsB902q00y2Ni2IQIxl00016LD6Nt400bnVCfx1VY"
   },
-  // Retours vidéo de clients en coaching 1:1 (Mux), affichés dans la section coaching
+  // Retours vidéo de clients en coaching 1:1 (Mux). Plus affichés : gardés pour la future page coaching
   coachingReviews: [
     { id: "OAE3YMvuffvd3I7qEpYhDlgH9gTSyn4IcpK9xTNPS00I", who: "Oli" },
     { id: "xRkAmwC00Y01700ajeE3014xQ15CynRLTAgonviNltdng5E", who: "Julien" }
   ],
-  /* Black Friday : s'allume et s'éteint tout seul entre start et end.
-     Test : ajouter ?bf=1 à l'adresse. Simuler une date : ?now=2026-11-28T00:00:00Z */
-  blackFriday: {
-    start: "2026-11-19T00:00:00+01:00",
-    end:   "2026-11-27T23:59:59+01:00",      // vendredi 27 novembre, 23h59 heure de Paris
-    bundlePrice: 119,
+  /* Offre limitée (Cyber Monday) : s'allume et s'éteint toute seule entre start et end.
+     Après end, la page affiche le parcours complet au prix normal (prices.bundle).
+     Test : ajouter ?bf=1 à l'adresse. Simuler une date : ?now=2026-12-07T00:00:00Z */
+  promo: {
+    label: "Cyber Monday",
+    start: "2026-11-30T00:00:00+01:00",
+    end:   "2026-12-06T23:59:59+01:00",      // dimanche 6 décembre, 23h59 heure de Paris
+    bundlePrice: 99,                         // Foundations + Engine : 1 programme acheté, 1 offert
     referencePrice: 194,                     // prix barré : Foundations 97 + Engine 97 achetés séparément
-    bundleCheckoutUrl: "https://app.jimmycoach.com/pay/mv4ZJnv3"
+    bundleCheckoutUrl: "https://app.jimmycoach.com/pay/mv4ZJnv3"   // même lien que le Black Friday, prix passé à 99 € dans Jimmy
   },
   /* FAQ sous les offres. Les réponses entre crochets sont à valider par Quentin.
      Tant que enabled est false, elle reste cachée en ligne (aperçu : ?faq=1). */
